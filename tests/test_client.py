@@ -39,7 +39,9 @@ def test_update_record_sends_correct_payload(client: GoDaddyClient) -> None:
     client.update_record("example.com", "home", "9.10.11.12", ttl=600)
     assert rsps.calls[0].request.method == "PUT"
     import json
-    body = json.loads(rsps.calls[0].request.body)
+    raw_body = rsps.calls[0].request.body
+    assert raw_body is not None
+    body = json.loads(raw_body)
     assert body == [{"data": "9.10.11.12", "ttl": 600}]
 
 
@@ -63,4 +65,6 @@ def test_request_raises_after_max_retries(client: GoDaddyClient) -> None:
 def test_auth_header_is_set(client: GoDaddyClient) -> None:
     rsps.add(rsps.GET, _IPIFY_URL, json={"ip": "1.2.3.4"})
     client.get_public_ip()
-    assert rsps.calls[0].request.headers["Authorization"] == "sso-key test-key:test-secret"
+    headers = rsps.calls[0].request.headers
+    assert headers is not None
+    assert headers["Authorization"] == "sso-key test-key:test-secret"

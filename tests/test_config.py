@@ -1,8 +1,17 @@
 from __future__ import annotations
 
+from collections.abc import Generator
+from unittest.mock import patch
+
 import pytest
 
 from godadpy.config import load_config
+
+
+@pytest.fixture(autouse=True)
+def no_dotenv() -> Generator[None, None, None]:
+    with patch("godadpy.config.load_dotenv"):
+        yield
 
 
 def test_load_config_raises_when_vars_missing(monkeypatch: pytest.MonkeyPatch) -> None:
